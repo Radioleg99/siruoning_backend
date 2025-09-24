@@ -57,3 +57,53 @@ class DosageLog(DosageLogInDBBase):
 
 class DosageLogInDB(DosageLogInDBBase):
     pass
+
+
+# Mood Entry schemas
+class MoodEntryBase(BaseModel):
+    user_id: int
+    mood: int = Field(ge=1, le=5)
+
+class MoodEntryCreate(MoodEntryBase):
+    pass
+
+class MoodEntryUpdate(BaseModel):
+    mood: Optional[int] = Field(default=None, ge=1, le=5)
+
+class MoodEntryInDBBase(MoodEntryBase):
+    id: int
+    submitted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class MoodEntry(MoodEntryInDBBase):
+    pass
+
+class MoodEntryInDB(MoodEntryInDBBase):
+    pass
+
+
+# Side Effect Entry schemas
+class SideEffectEntryBase(BaseModel):
+    user_id: int
+    side_effect_text: str = Field(min_length=1)
+
+class SideEffectEntryCreate(SideEffectEntryBase):
+    pass
+
+class SideEffectEntryUpdate(BaseModel):
+    side_effect_text: Optional[str] = Field(default=None, min_length=1)
+
+class SideEffectEntryInDBBase(SideEffectEntryBase):
+    id: int
+    submitted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class SideEffectEntry(SideEffectEntryInDBBase):
+    pass
+
+class SideEffectEntryInDB(SideEffectEntryInDBBase):
+    pass

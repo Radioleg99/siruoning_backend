@@ -26,4 +26,6 @@ class User(Base):
     medicines = relationship("Medicine", back_populates="user")
     dispenser_devices = relationship("DispenserDevice", back_populates="user")
     medication_schedules = relationship("MedicationSchedule", back_populates="user")
-    period_logs = relationship("PeriodLog", back_populates="user") 
+    period_logs = relationship("PeriodLog", back_populates="user")
+    mood_entries = relationship("MoodEntry", back_populates="user")
+    side_effect_entries = relationship("SideEffectEntry", back_populates="user") 

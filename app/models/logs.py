@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, DateTime, Date, Time, ForeignKey, Float, Text, CheckConstraint, UniqueConstraint, TIMESTAMP, SmallInteger
+from sqlalchemy import Column, Integer, DateTime, Date, Time, ForeignKey, Float, Text, CheckConstraint, UniqueConstraint, TIMESTAMP, SmallInteger, Index
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from app.db.base import Base
@@ -42,3 +42,38 @@ class DosageLog(Base):
     # 关联关系
     period_log = relationship("PeriodLog", back_populates="dosage_logs")
     dosage = relationship("MedicationDosage", back_populates="dosage_logs")
+
+
+class MoodEntry(Base):
+    __tablename__ = "mood_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    submitted_at = Column(TIMESTAMP, nullable=False, server_default=func.current_timestamp())
+    mood = Column(SmallInteger, nullable=False)
+
+    __table_args__ = (
+        CheckConstraint("mood BETWEEN 1 AND 5", name='check_mood_range'),
+        Index('idx_mood_user_time', 'user_id', 'submitted_at'),
+    )
+
+    # 关联关系
+    user = relationship("User", back_populates="mood_entries")
+
+
+class SideEffectEntry(Base):
+    __tablename__ = "side_effect_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    submitted_at = Column(TIMESTAMP, nullable=False, server_default=func.current_timestamp())
+    side_effect_text = Column(Text, nullable=False)
+    note = Column(Text, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint("length(btrim(side_effect_text)) > 0", name='check_side_effect_text_not_empty'),
+        Index('idx_se_user_time', 'user_id', 'submitted_at'),
+    )
+
+    # 关联关系
+    user = relationship("User", back_populates="side_effect_entries")
