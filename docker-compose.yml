@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - POSTGRES_SERVER=aws-1-eu-north-1.pooler.supabase.com
+      - POSTGRES_USER=postgres.gtctcqacuhjbnpgmbosk
+      - POSTGRES_DB=postgres
+      - POSTGRES_PORT=6543
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      - db_check
+    restart: unless-stopped
+
+
+  # Health check service to verify Supabase connection
+  db_check:
+    image: postgres:15
+    command: >
+      sh -c "
+        until pg_isready -h aws-1-eu-north-1.pooler.supabase.com -p 6543 -U postgres.gtctcqacuhjbnpgmbosk; do
+          echo 'Waiting for Supabase database...'
+          sleep 2
+        done
+        echo 'Supabase database is ready!'
+      "
+    env_file:
+      - .env
+    environment:
+      - PGPASSWORD=${SUPABASE_PASSWORD}
+    restart: "no"
